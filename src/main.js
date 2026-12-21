@@ -3,18 +3,20 @@ import { createGame } from './game.js';
 const root = document.getElementById('main');
 const game = createGame(root);
 
-function goHome() {
-  game.goHome();
+function goTitle() {
+  game.startAtTitle();
 }
 
-// Brand click returns home
 const brand = document.getElementById('brandHome');
-brand?.addEventListener('click', goHome);
+brand?.addEventListener('click', goTitle);
 brand?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
-    goHome();
+    goTitle();
   }
 });
 
-game.startAtHome();
+const soundBtn = document.getElementById('btnSound');
+soundBtn?.addEventListener('click', () => game.toggleSound());
+
+game.startAtTitle();

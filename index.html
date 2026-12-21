@@ -3,33 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Planet Lab</title>
-  <meta name="description" content="Planet Lab — a casual science game. Pick parts, survive strange planets, and learn why.">
+  <title>Cave Runner</title>
+  <meta name="description" content="Cave Runner — a fast, choice-based cave descent adventure. Choose tunnels, dodge traps, collect treasure, and set a depth record.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="page-bg" aria-hidden="true">
-    <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
-    <span class="star s4"></span><span class="star s5"></span><span class="star s6"></span>
+  <div class="cave-bg" aria-hidden="true">
+    <span class="dust d1"></span><span class="dust d2"></span><span class="dust d3"></span>
+    <span class="dust d4"></span><span class="dust d5"></span><span class="dust d6"></span>
   </div>
 
-  <div class="app" id="app">
+  <div class="app-shell">
     <header class="topbar">
-      <div class="brand" id="brandHome" role="button" tabindex="0" title="Back to start">
-        <span class="brand-icon">🧪</span>
-        <div class="brand-text">
-          <span class="brand-name">Planet Lab</span>
-          <span class="brand-tag">pick parts. test science. survive.</span>
+      <div class="brand" id="brandHome" role="button" tabindex="0" title="Back to title">
+        <span class="brand-mark">⛏️</span>
+        <div>
+          <p class="brand-title">CAVE RUNNER</p>
+          <p class="brand-sub">descend deeper · choose wisely</p>
         </div>
       </div>
       <div class="topbar-right">
-        <div class="score-pill" aria-label="Total stars">
-          <span class="score-pill-label">STARS</span>
-          <span class="score-pill-value" id="totalStars">0</span>
+        <div class="depth-badge" id="depthBadge" title="Current depth">
+          <span class="depth-label">DEPTH</span>
+          <span class="depth-value" id="depthValue">0 m</span>
         </div>
+        <button class="icon-btn" id="btnSound" title="Toggle sound" aria-label="Toggle sound">🔊</button>
       </div>
     </header>
 
@@ -38,8 +39,8 @@
     </main>
 
     <footer class="footer">
-      <span>Planet Lab &middot; a tiny science survival game</span>
-      <span class="footer-note" id="footerNote">6 planets to explore</span>
+      <span>CAVE RUNNER · a tiny descent adventure</span>
+      <span id="footerNote">Best depth: 0 m</span>
     </footer>
   </div>
 

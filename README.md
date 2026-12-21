@@ -1,60 +1,53 @@
-# Planet Lab
+# Cave Runner
 
-**Planet Lab** is a small browser science game. Each planet has a different science challenge. Pick 3 parts, run the test, and see whether your build survives — then learn why.
+**Cave Runner** is a fast, choice-based cave descent adventure for the browser. Choose tunnels, balance health and torch light, gather treasure, and see how deep you can go.
 
-Built as a simple static web app (HTML/CSS/JS, no build step).
+Built as a static web app (HTML/CSS/JS, no build step or backend).
 
 ## How to play
 
-1. Read the planet rule and hint.
-2. Pick **3 parts** for your bot.
-3. **Run the test** and watch the simulation.
-4. See what passed/failed and read the science note.
-5. Try all 6 planets and check your final score.
+- Start a descent from the title screen.
+- At each encounter, choose one of the available paths.
+- Risky choices usually take you deeper but cost health, light, or gear.
+- Safe choices preserve resources and help you survive longer.
+- Reach **300 m** to complete the descent, or die and try to beat your record.
+- Your best depth and treasure are saved in the browser.
 
 ## Run locally
 
-Because the game uses ES modules, serve it over a local web server (opening `index.html` directly may be blocked by browser module rules).
-
-From the project folder:
+Because this project uses ES modules, serve it over a local web server.
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open:
+Open:
 
-- http://localhost:8000
-
-### Other options
-
-- VS Code / Codespaces: use the **Live Server** extension (or any static server).
-- Node: `npx serve .`
+```text
+http://localhost:8000
+```
 
 ## Project structure
 
 ```text
 .
-├── index.html        # App shell
-├── styles.css        # Styles
+├── index.html              # App shell
+├── styles.css              # Theme and UI styles
 ├── src/
-│   ├── main.js       # Entry point
-│   ├── game.js       # Game state & flow
-│   ├── ui.js         # Rendering
-│   ├── rules.js      # Scoring & science evaluation
+│   ├── main.js             # Entry point
+│   ├── game.js             # Game state and flow
+│   ├── ui.js               # Screen rendering
 │   └── data/
-│       ├── planets.js
-│       └── parts.js
+│       └── encounters.js   # Encounters, choices, and outcomes
 └── README.md
 ```
 
-## Game content (MVP)
+## Hosting
 
-- **6 planets:** Dusty Low-G, Acid Rain Basin, Scorch Dunes, Deep Current, Thin Air Peak, Predator Plains
-- **10 parts:** Heavy Boots, Wings, Shell Armor, Heat Shield, Cooling Fins, Gills Filter, Oxygen Tank, Solar Panel, Grip Pads, Camo Skin
-- **Scoring:** 3 checks per planet (3 stars max per planet, 18 total)
+This repo is configured for GitHub Pages deployment via `.github/workflows/deploy.yml`.
 
-## Notes
+Live URL:
 
-- The simulation is rule-based (deterministic) for clarity and fairness.
-- No backend, no dependencies, no build step.
+```text
+https://shubhamvijayjawalkar.github.io/JPGames.AI/
+```

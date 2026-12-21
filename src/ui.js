@@ -1,6 +1,3 @@
-import { PLANETS } from './data/planets.js';
-import { PARTS, getPart } from './data/parts.js';
-
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -10,299 +7,196 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function starsHtml(score, total = 3) {
-  let out = '';
-  for (let i = 0; i < total; i++) {
-    const earned = i < score ? ' earned' : '';
-    out += `<span class="star-icon${earned}" aria-hidden="true">⭐</span>`;
-  }
-  return out;
-}
-
-export function renderHome(container) {
-  const p = PLANETS[0];
+export function renderTitle(container, ctx) {
+  const { best, onStart } = ctx;
   container.innerHTML = `
-    <section class="home" aria-labelledby="home-title">
-      <div class="home-left">
-        <p class="eyebrow">A science survival game</p>
-        <h1 class="home-title" id="home-title">Build a bot.<br><span class="hl">Beat the planet.</span></h1>
-        <p class="home-lead">
-          Each planet has a different science challenge. Pick 3 parts, run the test, and see what happens.
-          When something fails, you’ll learn exactly why.
+    <section class="title-screen" aria-labelledby="title-main">
+      <div class="title-copy">
+        <p class="title-kicker">A descent adventure</p>
+        <h1 class="title-main" id="title-main">CAVE<br><span class="accent">RUNNER</span></h1>
+        <p class="title-lead">
+          You are a cave runner descending into the unknown. Every tunnel forks. Every choice has a cost.
+          Dodge traps, gather treasure, keep your torch alive, and see how deep you can go.
         </p>
-        <div class="home-actions btn-row">
-          <button class="btn btn-primary" id="btnStart">Start mission</button>
+        <div class="title-actions">
+          <button class="btn btn-primary" id="btnStartRun">Start descent</button>
         </div>
-        <div class="home-steps" aria-label="How to play">
-          <div class="home-step"><span class="home-step-num">1</span><span>Read the planet rule</span></div>
-          <div class="home-step"><span class="home-step-num">2</span><span>Pick 3 parts</span></div>
-          <div class="home-step"><span class="home-step-num">3</span><span>Run the test &amp; learn</span></div>
+        <div class="title-rules" aria-label="How to play">
+          <span class="title-rule"><span class="title-rule-icon">🕳️</span> Choose a tunnel</span>
+          <span class="title-rule"><span class="title-rule-icon">🩸</span> Manage health &amp; light</span>
+          <span class="title-rule"><span class="title-rule-icon">💎</span> Collect treasure</span>
+          <span class="title-rule"><span class="title-rule-icon">🏆</span> Beat your depth record</span>
         </div>
       </div>
-      <div class="home-right">
-        <div class="planet-preview">
-          <p class="preview-label">Mission preview</p>
-          <div class="preview-planet">
-            <div class="preview-orb" style="background:${p.orb};"></div>
-            <div>
-              <p class="preview-planet-name">${escapeHtml(p.name)}</p>
-              <p class="preview-planet-field">${escapeHtml(p.field)}</p>
-            </div>
-          </div>
-          <div class="preview-rule">
-            <p class="preview-rule-label">PLANET RULE</p>
-            <p class="preview-rule-text">${p.rule}</p>
-          </div>
-          <div class="preview-parts" aria-label="Example parts">
-            <span class="preview-part-chip">🥾 Heavy Boots</span>
-            <span class="preview-part-chip">🧲 Grip Pads</span>
-            <span class="preview-part-chip">🔆 Solar Panel</span>
-          </div>
+
+      <div class="title-card">
+        <div class="cave-illustration" aria-hidden="true">
+          <div class="cave-rope"></div>
+          <span class="cave-hero">🧗</span>
+        </div>
+        <p class="title-card-label">Expedition log</p>
+        <p class="title-card-text">
+          The caves shift after every storm. No two descents are the same. Past runners left behind maps,
+          broken ropes, and warnings carved into the stone.
+        </p>
+        <div class="best-line">
+          <span>YOUR BEST</span>
+          <strong>${best.depth} m · ${best.treasure}💎</strong>
         </div>
       </div>
     </section>
   `;
+  container.querySelector('#btnStartRun')?.addEventListener('click', onStart);
 }
 
-export function renderBuild(container, state) {
-  const planet = PLANETS[state.planetIndex];
-  const roundNum = state.planetIndex + 1;
-  const totalRounds = PLANETS.length;
-  const progress = (roundNum / totalRounds) * 100;
-  const selected = state.selectedParts;
-  const remaining = 3 - selected.length;
+export function renderPlay(container, state, onChoose) {
+  const pct = Math.min(100, (state.depth / state.goal) * 100);
+  const c = state.current;
 
   container.innerHTML = `
-    <section class="build" aria-labelledby="round-title">
-      <div class="round-meta">
+    <section class="play-screen" aria-labelledby="encounter-title">
+      <div class="play-header">
         <div>
-          <p class="round-kicker">Mission ${roundNum} of ${totalRounds}</p>
-          <h2 class="round-title" id="round-title">Build your bot</h2>
+          <p class="play-kicker">Descent in progress</p>
+          <h2 class="play-title">Choose your path</h2>
+          <p class="play-sub">Depth ${state.depth} m / ${state.goal} m · Turn ${state.turns + 1}</p>
         </div>
-        <div class="round-progress">
-          <p class="round-progress-label">Planet ${roundNum} / ${totalRounds}</p>
-          <div class="progress-track" role="progressbar" aria-valuenow="${roundNum}" aria-valuemin="1" aria-valuemax="${totalRounds}" aria-label="Mission progress">
-            <div class="progress-fill" style="width:${progress}%"></div>
+        <div class="depth-track-wrap">
+          <div class="depth-track-label"><span>SURFACE</span><strong>${state.depth} m</strong><span>THE DEEP</span></div>
+          <div class="depth-track" role="progressbar" aria-valuenow="${state.depth}" aria-valuemin="0" aria-valuemax="${state.goal}" aria-label="Descent depth">
+            <div class="depth-fill" style="width:${pct}%"></div>
           </div>
         </div>
       </div>
 
-      <div class="planet-card">
-        <div class="planet-orb" style="background:${planet.orb}; box-shadow: inset -10px -10px 20px rgba(0,0,0,0.35), 0 0 0 4px rgba(255,255,255,0.05), 0 10px 24px rgba(0,0,0,0.3);"></div>
-        <div class="planet-card-body">
-          <span class="planet-field-badge ${planet.fieldClass}">${escapeHtml(planet.field)}</span>
-          <h3 class="planet-name">${escapeHtml(planet.name)}</h3>
-          <p class="planet-rule-text">${planet.rule}</p>
-          <p class="planet-hint"><span class="hint-label">SCIENCE HINT</span>${escapeHtml(planet.hint)}</p>
+      <div class="stat-bar" aria-label="Runner stats">
+        ${stat('hp', '🩸', 'Health', state.hp, state.maxHp)}
+        ${stat('light', '🔦', 'Torch', state.light, state.maxLight)}
+        ${stat('gear', '🎒', 'Gear', state.gear, state.maxGear)}
+        <div class="stat treasure">
+          <div class="stat-top"><span class="stat-label">Treasure</span><span class="stat-icon">💎</span></div>
+          <p class="stat-value">${state.treasure}</p>
+          <div class="stat-track"><div class="stat-fill" style="width:${Math.min(100, state.treasure * 20)}%"></div></div>
         </div>
       </div>
 
-      <div class="parts-section">
-        <div class="parts-header">
+      <article class="encounter">
+        <div class="encounter-head">
+          <div class="encounter-icon" aria-hidden="true">${c.icon}</div>
           <div>
-            <h3 class="parts-title">Choose 3 parts</h3>
-            <p class="parts-sub">Pick the parts that will help your bot survive this planet.</p>
-          </div>
-          <div class="pick-counter" aria-live="polite">
-            Picked <strong id="pickCount">${selected.length}</strong> / 3
+            <p class="encounter-tag">${escapeHtml(c.tag)}</p>
+            <h3 class="encounter-title" id="encounter-title">${escapeHtml(c.title)}</h3>
           </div>
         </div>
-
-        <div class="parts-grid" id="partsGrid">
-          ${PARTS.map(part => {
-            const isSelected = selected.includes(part.id);
-            const isDimmed = !isSelected && selected.length >= 3;
-            const cls = ['part-card', isSelected ? 'selected' : '', isDimmed ? 'dimmed' : ''].filter(Boolean).join(' ');
+        <p class="encounter-story">${c.story}</p>
+        <div class="choices">
+          ${c.choices.map((choice, i) => {
+            const needsGear = choice.outcome.gear < 0 && state.gear < Math.abs(choice.outcome.gear);
+            const riskClass = `risk-${choice.risk}`;
             return `
-              <button class="${cls}" data-part-id="${escapeHtml(part.id)}" aria-pressed="${isSelected ? 'true' : 'false'}" aria-label="${escapeHtml(part.name)}: ${escapeHtml(part.desc)}">
-                <div class="part-top">
-                  <span class="part-icon" aria-hidden="true">${part.icon}</span>
-                  <span class="part-check" aria-hidden="true">${isSelected ? '✓' : ''}</span>
-                </div>
-                <p class="part-name">${escapeHtml(part.name)}</p>
-                <p class="part-desc">${escapeHtml(part.desc)}</p>
-                <span class="part-tag">${escapeHtml(part.tag)}</span>
+              <button class="choice-card" data-choice-index="${i}" ${needsGear ? 'disabled' : ''} aria-label="${escapeHtml(choice.label)}">
+                <span class="choice-num">${String.fromCharCode(65 + i)}</span>
+                <span class="choice-body">
+                  <span class="choice-label">${escapeHtml(choice.label)}${needsGear ? ' — needs gear' : ''}</span>
+                  <span class="choice-hint">${escapeHtml(choice.hint)}</span>
+                </span>
+                <span class="choice-risk ${riskClass}">${choice.risk}</span>
               </button>
             `;
           }).join('')}
         </div>
-      </div>
+      </article>
 
-      <div class="build-actions">
-        <div class="build-actions-left">
-          <button class="btn btn-ghost" id="btnResetPicks">Reset picks</button>
-          <span class="build-note" id="buildNote">${remaining > 0 ? `Pick ${remaining} more part${remaining === 1 ? '' : 's'} to run the test.` : 'Ready to test your build.'}</span>
-        </div>
-        <button class="btn btn-primary" id="btnRunTest" ${selected.length !== 3 ? 'disabled' : ''}>Run test</button>
-      </div>
+      <p class="play-note">Tip: risky choices go deeper. Safe choices preserve health and light.</p>
     </section>
+  `;
+
+  container.querySelectorAll('[data-choice-index]').forEach(btn => {
+    btn.addEventListener('click', () => onChoose(Number(btn.getAttribute('data-choice-index'))));
+  });
+}
+
+function stat(cls, icon, label, value, maxValue) {
+  const pct = Math.max(0, Math.min(100, (value / maxValue) * 100));
+  return `
+    <div class="stat ${cls}">
+      <div class="stat-top"><span class="stat-label">${label}</span><span class="stat-icon">${icon}</span></div>
+      <p class="stat-value">${value}<small> / ${maxValue}</small></p>
+      <div class="stat-track"><div class="stat-fill" style="width:${pct}%"></div></div>
+    </div>
   `;
 }
 
-export function renderTest(container, state) {
-  const planet = PLANETS[state.planetIndex];
-  const roundNum = state.planetIndex + 1;
-  const totalRounds = PLANETS.length;
-  const parts = state.selectedParts.map(getPart).filter(Boolean);
+export function renderOutcome(container, state, onContinue) {
+  const o = state.lastOutcome;
+  if (!o) return;
 
   container.innerHTML = `
-    <section class="test-screen" aria-labelledby="test-title">
-      <div class="test-header">
-        <p class="test-kicker">Mission ${roundNum} of ${totalRounds} &middot; ${escapeHtml(planet.name)}</p>
-        <h2 class="test-title" id="test-title">Running the test...</h2>
-        <p class="test-sub">Watching how your build handles: ${escapeHtml(planet.name)}</p>
-      </div>
+    <section class="outcome-screen" aria-labelledby="outcome-title">
+      <article class="outcome-card ${o.quality === 'good' ? 'good' : 'bad'}">
+        <span class="outcome-badge ${o.quality === 'good' ? 'good' : 'bad'}">${o.quality === 'good' ? 'Good choice' : 'Costly choice'}</span>
+        <h2 class="outcome-title" id="outcome-title">${escapeHtml(o.title)}</h2>
+        <p class="outcome-text">${escapeHtml(o.text)}</p>
+        <div class="delta-list">
+          ${o.deltas.map(d => `<span class="delta ${d.kind}">${escapeHtml(d.label)}</span>`).join('')}
+        </div>
+      </article>
 
-      <div class="sim-viewport" aria-label="Simulation view">
-        <div class="sim-sky" style="background:${planet.sky};"></div>
-        <div class="sim-hazard-layer" id="simHazards">
-          ${planet.hazards.map(h => `<span class="sim-hazard" style="${h.style}">${h.icon}</span>`).join('')}
-        </div>
-        <div class="sim-status">
-          <span class="sim-status-badge live" id="simStatusBadge">● TESTING</span>
-          <span class="sim-status-badge">${escapeHtml(planet.field)}</span>
-        </div>
-        <div class="sim-bot" id="simBot">
-          <span class="sim-bot-body" aria-hidden="true">${planet.botIcon}</span>
-          <div class="sim-bot-parts" aria-label="Your parts">
-            ${parts.map(p => `<span class="sim-bot-part" title="${escapeHtml(p.name)}">${p.icon}</span>`).join('')}
-          </div>
-          <div class="sim-bot-shadow"></div>
-        </div>
-        <div class="sim-ground">
-          <div class="sim-ground-shape" style="background:${planet.ground};"></div>
+      <div class="journey">
+        <p class="journey-title">Recent steps</p>
+        <div class="journey-list">
+          ${state.journey.slice().reverse().map(j => `
+            <div class="journey-item"><span class="journey-depth">${j.depth} m</span><span>${escapeHtml(j.text)}</span></div>
+          `).join('')}
         </div>
       </div>
 
-      <div class="sim-log" aria-live="polite">
-        <p class="sim-log-label">Test log</p>
-        <div class="sim-log-entries" id="simLog">
-          <p class="log-entry info">Deploying build to ${escapeHtml(planet.name)}...</p>
-        </div>
+      <div class="outcome-actions" style="margin-top:20px;">
+        <span class="outcome-hint">Your choice: ${escapeHtml(o.choiceLabel)}</span>
+        <button class="btn btn-primary" id="btnContinue">${o.final ? 'Face the final chamber' : 'Continue deeper'}</button>
       </div>
     </section>
   `;
+
+  container.querySelector('#btnContinue')?.addEventListener('click', onContinue);
 }
 
-export function renderResult(container, state, evaluation) {
-  const planet = PLANETS[state.planetIndex];
-  const roundNum = state.planetIndex + 1;
-  const totalRounds = PLANETS.length;
-  const parts = state.selectedParts.map(getPart).filter(Boolean);
-  const isLast = state.planetIndex >= totalRounds - 1;
-
+export function renderEnd(container, state, best, handlers) {
+  const won = state.won;
   container.innerHTML = `
-    <section class="result-screen" aria-labelledby="result-title">
-      <div class="result-top">
-        <div class="result-verdict">
-          <span class="verdict-badge ${evaluation.verdictClass}">${evaluation.verdictLabel}</span>
-          <p class="result-planet-label">Mission ${roundNum} of ${totalRounds} &middot; ${escapeHtml(planet.name)}</p>
-          <h2 class="result-title" id="result-title">${escapeHtml(verdictHeadline(evaluation.verdict, planet.name))}</h2>
-          <div class="stars" aria-label="${evaluation.score} out of ${evaluation.total} stars">
-            ${starsHtml(evaluation.score, evaluation.total)}
-          </div>
-          <p class="result-score-text">${evaluation.score} / ${evaluation.total} checks passed</p>
-
-          <div class="result-build">
-            <p class="result-build-label">Your build</p>
-            <div class="result-build-parts">
-              ${parts.map(p => `
-                <span class="build-part-chip"><span class="chip-icon" aria-hidden="true">${p.icon}</span>${escapeHtml(p.name)}</span>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="result-report">
-          <h3 class="report-title">What happened</h3>
-          <div class="report-list">
-            ${evaluation.results.map(r => `
-              <div class="report-item ${r.passed ? 'good' : 'bad'}">
-                <span class="report-icon" aria-hidden="true">${r.passed ? '✓' : '✕'}</span>
-                <div class="report-item-body">
-                  <p class="report-item-title">${escapeHtml(r.label)}</p>
-                  <p class="report-item-text">${escapeHtml(r.text)}</p>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
+    <section class="end-screen" aria-labelledby="end-title">
+      <div class="end-hero">
+        <span class="end-icon" aria-hidden="true">${won ? '🏆' : '💀'}</span>
+        <p class="title-kicker" style="justify-content:center;">${won ? 'Expedition complete' : 'Expedition ended'}</p>
+        <h2 class="end-title ${won ? 'win' : 'loss'}" id="end-title">${won ? 'You reached the deep' : 'The cave won'}</h2>
+        <p class="end-lead">${escapeHtml(state.endReason)} You descended ${state.depth} m in ${state.turns} choices and collected ${state.treasure} treasure.</p>
       </div>
 
-      <div class="science-note">
-        <span class="science-note-icon" aria-hidden="true">💡</span>
-        <div>
-          <p class="science-note-label">The science</p>
-          <p class="science-note-text"><strong>${escapeHtml(evaluation.mainLabel)}:</strong> ${escapeHtml(evaluation.mainScience)}</p>
-        </div>
+      ${state.newRecord ? `<div class="record-banner">★ NEW DEPTH RECORD: ${state.depth} m ★</div>` : ''}
+
+      <div class="end-stats">
+        <div class="end-stat"><p class="end-stat-value">${state.depth} m</p><p class="end-stat-label">Depth reached</p></div>
+        <div class="end-stat"><p class="end-stat-value">${state.treasure}</p><p class="end-stat-label">Treasure</p></div>
+        <div class="end-stat"><p class="end-stat-value">${state.turns}</p><p class="end-stat-label">Choices made</p></div>
+        <div class="end-stat"><p class="end-stat-value">${best.depth} m</p><p class="end-stat-label">Best depth</p></div>
       </div>
 
-      <div class="result-actions">
-        <p class="result-actions-left">${isLast ? 'That was the final planet.' : `Next up: ${escapeHtml(PLANETS[state.planetIndex + 1].name)}`}</p>
-        <div class="btn-row">
-          <button class="btn btn-ghost" id="btnRetry">Try this planet again</button>
-          <button class="btn btn-primary" id="btnNext">${isLast ? 'See mission summary' : 'Next planet'}</button>
-        </div>
+      <div class="end-actions">
+        <button class="btn btn-primary" id="btnAgain">Descend again</button>
+        <button class="btn btn-ghost" id="btnTitle">Back to title</button>
       </div>
     </section>
   `;
+
+  container.querySelector('#btnAgain')?.addEventListener('click', handlers.onAgain);
+  container.querySelector('#btnTitle')?.addEventListener('click', handlers.onTitle);
 }
 
-function verdictHeadline(verdict, planetName) {
-  if (verdict === 'survived') return `${planetName}: Success!`;
-  if (verdict === 'barely') return `${planetName}: Close call`;
-  return `${planetName}: Build failed`;
-}
-
-export function renderSummary(container, state, rank) {
-  const maxStars = PLANETS.length * 3;
-  const rows = state.history.map((h) => {
-    const planet = PLANETS.find(p => p.id === h.planetId);
-    return `
-      <div class="mission-row">
-        <div class="mission-planet">
-          <div class="mission-orb" style="background:${planet.orb};"></div>
-          <div style="min-width:0;">
-            <p class="mission-name">${escapeHtml(planet.name)}</p>
-            <p class="mission-field">${escapeHtml(planet.field)}</p>
-          </div>
-        </div>
-        <div class="mission-stars" aria-label="${h.score} out of 3 stars">${starsHtml(h.score, 3)}</div>
-        <p class="mission-verdict ${h.verdictClass}">${h.verdictLabel}</p>
-      </div>
-    `;
-  }).join('');
-
-  container.innerHTML = `
-    <section class="summary-screen" aria-labelledby="summary-title">
-      <div class="summary-hero">
-        <span class="summary-icon" aria-hidden="true">🪐</span>
-        <p class="eyebrow" style="justify-content:center;">Mission complete</p>
-        <h2 class="summary-title" id="summary-title">Your Planet Lab report</h2>
-        <p class="summary-lead">You tested builds across ${PLANETS.length} planets. Each one followed a real science idea &mdash; and now you’ve seen them in action.</p>
-      </div>
-
-      <div class="summary-score-card">
-        <div>
-          <div class="summary-score-big">
-            <span class="summary-score-num">${state.totalStars}</span>
-            <span class="summary-score-denom">/ ${maxStars} stars</span>
-          </div>
-          <p class="summary-score-label">Total survival score</p>
-        </div>
-        <div class="summary-rank">
-          <p class="summary-rank-badge">${escapeHtml(rank.title)}</p>
-          <p class="summary-rank-sub">${escapeHtml(rank.sub)}</p>
-        </div>
-      </div>
-
-      <div class="summary-missions" aria-label="Mission results">
-        ${rows}
-      </div>
-
-      <div class="summary-actions">
-        <button class="btn btn-primary" id="btnPlayAgain">Play again</button>
-      </div>
-    </section>
-  `;
+export function showToast(message) {
+  document.querySelector('.toast')?.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2200);
 }
