@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planet Lab</title>
+  <meta name="description" content="Planet Lab — a casual science game. Pick parts, survive strange planets, and learn why.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
+    <span class="star s4"></span><span class="star s5"></span><span class="star s6"></span>
+  </div>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand" id="brandHome" role="button" tabindex="0" title="Back to start">
+        <span class="brand-icon">🧪</span>
+        <div class="brand-text">
+          <span class="brand-name">Planet Lab</span>
+          <span class="brand-tag">pick parts. test science. survive.</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="score-pill" aria-label="Total stars">
+          <span class="score-pill-label">STARS</span>
+          <span class="score-pill-value" id="totalStars">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main" id="main">
+      <!-- rendered by JS -->
+    </main>
+
+    <footer class="footer">
+      <span>Planet Lab &middot; a tiny science survival game</span>
+      <span class="footer-note" id="footerNote">6 planets to explore</span>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
